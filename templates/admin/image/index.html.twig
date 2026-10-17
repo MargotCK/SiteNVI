@@ -17,6 +17,12 @@
         <div class="alert alert-success">{{ message }}</div>
     {% endfor %}
 
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger">
+            {{ message }}
+        </div>
+    {% endfor %}
+
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <thead>
@@ -62,6 +68,21 @@
                                     Modifier
                                 </a>
 
+                                <form
+                                    method="post"
+                                    action="{{ path('app_admin_image_delete', {'id': image.id}) }}"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette image ?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('delete_image_' ~ image.id) }}"
+                                    >
+
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        Supprimer
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

@@ -101,7 +101,15 @@ class ImageController extends AbstractController
 
             return $this->redirectToRoute('app_admin_image_index');
         }
+        // Protection du flyer utilisé sur la page Boutique
+        if ($image->getNomFichier() === 'nous-vous-iles-boutiques-en-ligne-livres-poupees-madras.png') {
+            $this->addFlash(
+                'danger',
+                'Impossible de supprimer cette image : elle est utilisée sur la page Boutique.'
+            );
 
+            return $this->redirectToRoute('app_admin_image_index');
+        }
         $this->addFlash(
             'danger',
             'La suppression est temporairement désactivée pour protéger les images utilisées sur les pages du site.'
