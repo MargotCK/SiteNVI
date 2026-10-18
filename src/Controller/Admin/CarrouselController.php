@@ -27,14 +27,66 @@ class CarrouselController extends AbstractController
         ]);
     }
 
+    // Calcul des numéros disponibles
+    private function getOrdresDisponibles(
+        CarrouselRepository $carrouselRepository,
+        ?Carrousel $carrouselActuel = null
+    ): array {
+        $carrousels = $carrouselRepository->findAll();
+
+        $ordresOccupes = [];
+        $maximum = 0;
+
+        foreach ($carrousels as $carrousel) {
+            $ordre = $carrousel->getOrdreCarrousel();
+
+            if ($ordre === null || $ordre < 1) {
+                continue;
+            }
+
+            // En modification, ne pas bloquer son propre numéro
+            if (
+                $carrouselActuel !== null &&
+                $carrousel->getId() === $carrouselActuel->getId()
+            ) {
+                continue;
+            }
+
+            $ordresOccupes[] = $ordre;
+            $maximum = max($maximum, $ordre);
+        }
+
+        $ordreActuel = $carrouselActuel?->getOrdreCarrousel();
+
+        if ($ordreActuel !== null && $ordreActuel > 0) {
+            $maximum = max($maximum, $ordreActuel);
+        }
+
+        $ordresDisponibles = [];
+
+        for ($numero = 1; $numero <= $maximum + 1; $numero++) {
+            if (!in_array($numero, $ordresOccupes, true)) {
+                $ordresDisponibles[(string) $numero] = $numero;
+            }
+        }
+
+        return $ordresDisponibles;
+    }
+
     #[Route('/new', name: 'app_admin_carrousel_new')]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        CarrouselRepository $carrouselRepository
     ): Response {
         $carrousel = new Carrousel();
 
-        $form = $this->createForm(CarrouselType::class, $carrousel);
+        $form = $this->createForm(CarrouselType::class, $carrousel, [
+            'ordres_disponibles' => $this->getOrdresDisponibles(
+                $carrouselRepository
+            ),
+        ]);
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -58,9 +110,16 @@ class CarrouselController extends AbstractController
     public function edit(
         Carrousel $carrousel,
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        CarrouselRepository $carrouselRepository
     ): Response {
-        $form = $this->createForm(CarrouselType::class, $carrousel);
+        $form = $this->createForm(CarrouselType::class, $carrousel, [
+            'ordres_disponibles' => $this->getOrdresDisponibles(
+                $carrouselRepository,
+                $carrousel
+            ),
+        ]);
+
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -87,7 +146,7 @@ class CarrouselController extends AbstractController
         EntityManagerInterface $entityManager
     ): Response {
         if ($this->isCsrfTokenValid(
-            'delete'. $carrousel->getId(),
+            'delete' . $carrousel->getId(),
             $request->request->get('_token')
         )) {
             $entityManager->remove($carrousel);

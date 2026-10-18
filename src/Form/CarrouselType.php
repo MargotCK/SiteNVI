@@ -9,7 +9,7 @@ use App\Entity\Offre;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -20,8 +20,12 @@ class CarrouselType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('ordreCarrousel', IntegerType::class, [
+            ->add('ordreCarrousel', ChoiceType::class, [
                 'label' => 'Ordre d’affichage',
+                'choices' => $options['ordres_disponibles'],
+                'placeholder' => 'Choisir un numéro disponible',
+                'required' => false,
+                'help' => 'Seuls les numéros disponibles sont proposés.',
             ])
 
             ->add('actif', CheckboxType::class, [
@@ -62,14 +66,16 @@ class CarrouselType extends AbstractType
                 'label' => 'Libellé du bouton',
                 'required' => false,
                 'help' => 'Exemple : Je réserve, Je commande, J’adhère.',
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Carrousel::class,
+            'ordres_disponibles' => [],
         ]);
+
+        $resolver->setAllowedTypes('ordres_disponibles', 'array');
     }
 }

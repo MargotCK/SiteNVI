@@ -27,6 +27,9 @@ class Image
     #[ORM\Column]
     private ?\DateTimeImmutable $dateUpload = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $archive = false;
+
     /**
      * @var Collection<int, Offre>
      */
@@ -205,5 +208,16 @@ class Image
         return $this;
     }
 
-    
+    public function isArchive(): bool
+    {
+        return $this->archive;
+    }
+
+    public function setArchive(bool $archive): static
+    {
+        $this->archive = $archive;
+
+        return $this;
+    }
+
 }

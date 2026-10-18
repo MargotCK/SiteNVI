@@ -7,12 +7,26 @@
 
     <h1 class="mb-4 text-center">Gérer les images</h1>
 
-    <div class="mb-4 text-center">
-        <a href="{{ path('app_admin_image_new') }}" class="btn btn-warning">
-            Ajouter une image
-        </a>
-    </div>
+    <div class="mb-4 d-flex justify-content-between align-items-center">
 
+    <!-- Bouton à gauche -->
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">
+            Retour au tableau de bord
+        </a>
+
+
+        <!-- Boutons à droite -->
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin_image_new') }}" class="btn btn-warning">
+                Ajouter une image
+            </a>
+
+            <a href="{{ path('app_admin_image_archives') }}" class="btn btn-success">
+                Voir les images archivées
+            </a>
+        </div>
+    </div>
+    
     {% for message in app.flashes('success') %}
         <div class="alert alert-success">{{ message }}</div>
     {% endfor %}
@@ -50,28 +64,43 @@
                         <td>{{ image.texteAlternatif ?: 'Non renseigné' }}</td>
 
                         <td>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-nowrap gap-2">
 
                                 <a
                                     href="{{ image.chemin }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="btn btn-outline-primary btn-sm"
+                                    class="btn btn-outline-secondary btn-sm"
                                 >
-                                    Voir / copier l’URL
+                                    Voir
                                 </a>
 
                                 <a
                                     href="{{ path('app_admin_image_edit', {'id': image.id}) }}"
-                                    class="btn btn-outline-secondary btn-sm"
+                                    class="btn btn-outline-primary  btn-sm"
                                 >
-                                    Modifier
+                                    Texte alternatif
                                 </a>
 
                                 <form
                                     method="post"
+                                    action="{{ path('app_admin_image_archive', {'id': image.id}) }}"
+                                    onsubmit="return confirm('Voulez-vous archiver cette image ? Elle sera conservée sur Cloudinary et pourra être restaurée.');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('archive_image_' ~ image.id) }}"
+                                    >
+
+                                    <button type="submit" class="btn btn-outline-success btn-sm">
+                                        Archiver
+                                    </button>
+                                </form>  
+                                <form
+                                    method="post"
                                     action="{{ path('app_admin_image_delete', {'id': image.id}) }}"
-                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette image ?');"
+                                    onsubmit="return confirm('ATTENTION : cette image sera supprimée définitivement de Cloudinary et de la base de données. Cette action est irréversible. Voulez-vous continuer ?');"
                                 >
                                     <input
                                         type="hidden"
@@ -82,7 +111,7 @@
                                     <button type="submit" class="btn btn-outline-danger btn-sm">
                                         Supprimer
                                     </button>
-                                </form>
+                                </form>                            
                             </div>
                         </td>
                     </tr>
@@ -96,12 +125,5 @@
             </tbody>
         </table>
     </div>
-
-    <div class="text-center mt-4">
-        <a href="{{ path('app_admin_dashboard') }}">
-            Retour au tableau de bord
-        </a>
-    </div>
-
-</section>
+    </section>
 {% endblock %}

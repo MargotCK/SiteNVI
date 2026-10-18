@@ -32,8 +32,10 @@ class CloudinaryUploader
         ];
     }
 
-    public function delete(string $publicId): void
+    public function delete(string $publicId): bool
     {
-        $this->cloudinary->uploadApi()->destroy($publicId);
+        $result = $this->cloudinary->uploadApi()->destroy($publicId);
+
+        return ($result['result'] ?? null) === 'ok';
     }
 }

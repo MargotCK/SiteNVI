@@ -1,0 +1,123 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Images archivées{% endblock %}
+
+{% block body %}
+<section class="container py-5">
+
+    <h1 class="mb-4 text-center">Images archivées</h1>
+
+    <p class="text-center text-muted">
+        Ces images sont conservées dans la base de données et sur Cloudinary.
+    </p>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Aperçu</th>
+                    <th>Nom du fichier</th>
+                    <th>Texte alternatif</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for image in images %}
+                    <tr>
+                        <td>
+                            <img
+                                src="{{ image.chemin }}"
+                                alt="{{ image.texteAlternatif ?: 'Image NVI' }}"
+                                style="width: 100px; height: 70px; object-fit: contain;"
+                            >
+                        </td>
+
+                        <td>{{ image.nomFichier }}</td>
+
+                        <td>{{ image.texteAlternatif ?: 'Non renseigné' }}</td>
+
+                        <td>
+                            <a
+                                href="{{ image.chemin }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-outline-primary btn-sm"
+                            >
+                                Voir l'image
+                            </a>
+                            <a
+                                href="{{ path('app_admin_image_edit', {'id': image.id}) }}"
+                                class="btn btn-outline-secondary btn-sm"
+                            >
+                                Texte alternatif
+                            </a>
+                            <form
+                                method="post"
+                                action="{{ path('app_admin_image_restore', {'id': image.id}) }}"
+                                onsubmit="return confirm('Voulez-vous restaurer cette image ?');"
+                                class="d-inline-block"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('restore_image_' ~ image.id) }}"
+                                >
+
+                                <button type="submit" class="btn btn-outline-success btn-sm">
+                                    Restaurer
+                                </button>
+                            </form>
+                        
+                            <form
+                                method="post"
+                                action="{{ path('app_admin_image_delete', {'id': image.id}) }}"
+                                onsubmit="return confirm('ATTENTION : cette image sera supprimée définitivement de Cloudinary et de la base de données. Confirmer ?');"
+                                class="d-inline-block"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('delete_image_' ~ image.id) }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger btn-sm"
+                                >
+                                    Supprimer définitivement
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Aucune image archivée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-center mt-4">
+        <a
+            href="{{ path('app_admin_image_index') }}"
+            class="btn btn-outline-secondary"
+        >
+            Retour aux images actives
+        </a>
+    </div>
+
+</section>
+{% endblock %}
