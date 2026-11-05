@@ -39,7 +39,13 @@ security:
     access_control:
         - { path: ^/admin/connexion, roles: PUBLIC_ACCESS }
         - { path: ^/admin/deconnexion, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+
+        # Réservé exclusivement au Super Admin
+        - { path: ^/admin/gestion-administrateurs(?:/|$), roles: ROLE_SUPER_ADMIN }
+
+        # Autres pages de l'administration
+        - { path: ^/admin(?:/|$), roles: ROLE_ADMIN }
+        
 when@test:
     security:
         password_hashers:

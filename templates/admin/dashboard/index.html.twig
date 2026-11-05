@@ -1,55 +1,66 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord admin{% endblock %}
+{% block title %}Tableau de bord administrateur{% endblock %}
 
 {% block body %}
-    <main class="container py-5">
-        <h1 class="mb-4 text-center">
-            Tableau de bord administrateur
-        </h1>
 
-        <p class="text-center mb-5">
-            Bienvenue dans l’espace d’administration de Nous Vous Îles.
-        </p>
+<div class="container py-5">
 
-        <div class="row g-4 justify-content-center">
+    <h1 class="text-center mb-4">
+        Tableau de bord administrateur
+    </h1>
 
-            <div class="col-12 col-md-4">
-                <a
-                    href="{{ path('app_admin_carrousel_index') }}"
-                    class="btn btn-warning w-100 py-3"
-                >
-                    Gérer le carrousel
-                </a>
-            </div>
+    <p class="text-center mb-5">
+        Bienvenue dans l'espace d'administration
+        de Nous Vous Îles.
+    </p>
 
-            <div class="col-12 col-md-4">
-                <a
-                    href="{{ path('app_admin_contenu_editorial_index') }}"
-                    class="btn btn-warning w-100 py-3"
-                >
-                    Gérer les contenus éditoriaux
-                </a>
-            </div>
+    <div class="row g-4 justify-content-center">
 
-            <div class="col-12 col-md-4">
-                <a
-                    href="{{ path('app_admin_offre_index') }}"
-                    class="btn btn-warning w-100 py-3"
-                >
-                    Gérer les offres
-                </a>
-            </div>
-
-            <div class="col-12 col-md-4">
-                <a
-                    href="{{ path('app_admin_image_index') }}"
-                    class="btn btn-warning w-100 py-3"
-                >
-                    Gérer les images
-                </a>
-            </div>
-
+        {# 1. Gestion du carrousel #}
+        <div class="col-12 col-md-4">
+            <a href="{{ path('app_admin_carrousel_index') }}"
+                class="btn btn-warning w-100 py-3">
+                Gérer le carrousel
+            </a>
         </div>
-    </main>
+
+        {# 2. Gestion des contenus éditoriaux #}
+        <div class="col-12 col-md-4">
+            <a href="{{ path('app_admin_contenu_editorial_index') }}"
+                class="btn btn-warning w-100 py-3">
+                Gérer les contenus éditoriaux
+            </a>
+        </div>
+
+        {# 3. Gestion des offres #}
+        <div class="col-12 col-md-4">
+            <a href="{{ path('app_admin_offre_index') }}"
+                class="btn btn-warning w-100 py-3">
+                Gérer les offres
+            </a>
+        </div>
+
+        {# 4. Gestion des images #}
+        <div class="col-12 col-md-4">
+            <a href="{{ path('app_admin_image_index') }}"
+                class="btn btn-warning w-100 py-3">
+                Gérer les images
+            </a>
+        </div>
+
+        {# 5. Réservé au Super Admin #}
+        {% if is_granted('ROLE_SUPER_ADMIN') %}
+            <div class="col-12 col-md-4">
+                <a href="{{ path('app_admin_gestion_index') }}"
+                    class="btn btn-warning w-100 py-3">
+                    Gestion des administrateurs
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
 {% endblock %}
