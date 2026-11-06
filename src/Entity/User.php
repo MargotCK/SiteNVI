@@ -21,7 +21,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 191,unique: true)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $password = null;
 
     #[ORM\Column(length: 150)]
@@ -35,6 +35,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(options: ['default' => true])]
     private bool $actif = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $invitationEnAttente = false;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $dateCreation = null;
@@ -187,6 +190,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeHistorique(Historique $historique): static
     {
         $this->historiques->removeElement($historique);
+
+        return $this;
+    }
+    
+    public function isInvitationEnAttente(): bool
+    {
+        return $this->invitationEnAttente;
+    }
+
+    public function setInvitationEnAttente(bool $invitationEnAttente): static
+    {
+        $this->invitationEnAttente = $invitationEnAttente;
 
         return $this;
     }

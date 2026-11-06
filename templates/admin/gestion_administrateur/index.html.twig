@@ -1,110 +1,178 @@
+
 {% extends 'base.html.twig' %}
 
 {% block title %}Gestion des administrateurs{% endblock %}
 
 {% block body %}
 
-<div class="container py-5">
+    <div class="container py-5">
 
-    {# Ligne du titre et du bouton Retour #}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5">
+        {# Titre et bouton Retour #}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5">
 
-        <h1 class="mb-0" style="color: #ff902e;">
-            Gestion des administrateurs
-        </h1>
+            <h1 class="mb-0" style="color: #ff902e;">
+                Gestion des administrateurs
+            </h1>
 
-        <a href="{{ path('app_admin_dashboard') }}"
-            class="btn btn-outline-secondary">
-            Retour au tableau de bord
-        </a>
+            <a href="{{ path('app_admin_dashboard') }}"
+                class="btn btn-outline-secondary">
+                Retour au tableau de bord
+            </a>
 
-    </div>
+        </div>
 
-    {# Bouton Ajouter un administrateur #}
-    <div class="d-flex justify-content-end mb-4">
-        <button type="button"
-                class="btn btn-warning"
-                disabled>
-            Ajouter un administrateur
-        </button>
-    </div>
+        {# Bouton Ajouter un administrateur #}
+        <div class="d-flex justify-content-end mb-4">
 
-    {# Tableau placé sur une nouvelle ligne #}
-    <div class="table-responsive">
+            <a href="{{ path('app_admin_gestion_ajouter') }}"
+                class="btn btn-warning">
+                Ajouter un administrateur
+            </a>
 
-        <table class="table table-striped align-middle">
+        </div>
 
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
-                    <th>Email</th>
-                    <th>Statut</th>
-                    <th>Modifier</th>
-                    <th>Activer / Désactiver</th>
-                    <th>Date de création</th>
-                </tr>
-            </thead>
+        {# Messages de confirmation #}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
 
-            <tbody>
-                {% for admin in administrateurs %}
+        {# Tableau des administrateurs #}
+        <div class="table-responsive">
+
+            <table class="table table-striped align-middle">
+
+                <thead>
                     <tr>
-                        <td>{{ admin.nom }}</td>
-                        <td>{{ admin.prenom }}</td>
-                        <td>{{ admin.email }}</td>               
-                        <td>
-                            {% if admin.actif %}
-                                <span class="badge bg-success">
-                                    Actif
-                                </span>
-                            {% else %}
-                                <span class="badge bg-secondary">
-                                    Inactif
-                                </span>
-                            {% endif %}
-                        </td>
-                                
-                        <td>
-                            <button type="button"
-                                    class="btn btn-outline-primary btn-sm"
-                                    disabled>
-                                Modifier
-                            </button>
-                        </td>
-
-                        <td>
-                            <div class="form-check form-switch">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    aria-label="Activer ou désactiver {{ admin.prenom }} {{ admin.nom }}"
-                                    {% if admin.actif %}checked{% endif %}
-                                    disabled
-                                >
-                            </div>
-                        </td>
-                        <td>
-                            {% if admin.dateCreation %}
-                                {{ admin.dateCreation|date('d/m/Y') }}
-                            {% else %}
-                                Non renseignée
-                            {% endif %}
-                        </td>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Email</th>
+                        <th>Statut</th>
+                        <th>Activer / Désactiver</th>
+                        <th>Date de création</th>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="7" class="text-center py-4">
-                            Aucun administrateur trouvé.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
+                </thead>
 
-        </table>
+                <tbody>
+
+                    {% for admin in administrateurs %}
+
+                        <tr>
+
+                            {# Nom #}
+                            <td>{{ admin.nom }}</td>
+
+                            {# Prénom #}
+                            <td>{{ admin.prenom }}</td>
+
+                            {# Email #}
+                            <td>{{ admin.email }}</td>
+
+                            {# Rôle de l'administrateur #}
+                            <td>
+                                {% if 'ROLE_SUPER_ADMIN' in admin.roles %}
+                                    <span class="badge bg-warning text-dark">
+                                        Super Admin
+                                    </span>
+                                {% elseif 'ROLE_ADMIN' in admin.roles %}
+                                    <span class="badge bg-primary">
+                                        Admin
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            {# Activation / Désactivation #}
+                            <td>
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    {# Statut actuel #}
+                                    {% if admin.actif %}
+                                        <span class="badge bg-success">
+                                            Actif
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">
+                                            Inactif
+                                        </span>
+                                    {% endif %}
+
+                                    {% if 'ROLE_SUPER_ADMIN' in admin.roles %}
+
+                                        {# Super Admin : interrupteur protégé #}
+                                        <div class="form-check form-switch mb-0">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                role="switch"
+                                                {% if admin.actif %}checked{% endif %}
+                                                disabled
+                                                aria-label="Compte Super Admin protégé"
+                                            >
+                                        </div>
+
+                                    {% else %}
+
+                                        {# Formulaire de changement de statut #}
+                                        <form
+                                            method="post"
+                                            action="{{ path('app_admin_gestion_changer_statut', {id: admin.id}) }}"
+                                            class="m-0"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="_token"
+                                                value="{{ csrf_token('changer_statut_' ~ admin.id) }}"
+                                            >
+
+                                            <div class="form-check form-switch mb-0">
+                                                <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    role="switch"
+                                                    aria-label="Activer ou désactiver {{ admin.prenom }} {{ admin.nom }}"
+                                                    {% if admin.actif %}checked{% endif %}
+                                                    onchange="this.form.requestSubmit()"
+                                                >
+                                            </div>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                            {# Date de création #}
+                            <td>
+                                {% if admin.dateCreation %}
+                                    {{ admin.dateCreation|date('d/m/Y') }}
+                                {% else %}
+                                    Non renseignée
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                Aucun administrateur trouvé.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     </div>
-
-</div>
 
 {% endblock %}
